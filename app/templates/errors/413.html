@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Request too large · SEDMS{% endblock %}
+{% block content %}<section class="message-card"><p class="eyebrow">413</p><h1>Upload is too large</h1><p>The request exceeds the permitted upload size. A document file must be no larger than 7,000,000 bytes.</p><a class="text-link" href="{{ url_for('documents.list_page') }}">Return to documents</a></section>{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Upload document · SEDMS{% endblock %}
+{% block content %}
+<section class="form-card" aria-labelledby="page-title">
+  <p class="eyebrow">Creator-Admin · Private storage</p><h1 id="page-title">Upload a document</h1>
+  <p class="form-intro">PDF, DOCX or PPTX only. The file itself must be no larger than 7,000,000 bytes.</p>
+  {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" enctype="multipart/form-data" class="stack-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="title">Document title</label><input id="title" name="title" maxlength="200" required>
+    <label for="author">Author</label><input id="author" name="author" maxlength="160" required>
+    <label for="category_id">Category</label><select id="category_id" name="category_id" required><option value="">Choose a category</option>{% for category in categories %}<option value="{{ category.category_id }}">{{ category.name }}</option>{% endfor %}</select>
+    <label for="description">Description (optional)</label><textarea id="description" name="description" rows="4" maxlength="5000"></textarea>
+    <label for="keywords">Keywords (optional)</label><input id="keywords" name="keywords" maxlength="1000">
+    <label for="file">Document file</label><input id="file" name="file" type="file" accept=".pdf,.docx,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation" required>
+    <button class="button" type="submit">Validate and upload</button>
+  </form>
+</section>
+{% endblock %}

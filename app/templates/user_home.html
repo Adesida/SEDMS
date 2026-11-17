@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}My SEDMS · Home{% endblock %}
+{% block content %}
+<section class="welcome-card" aria-labelledby="page-title">
+  <p class="eyebrow">Signed in as {{ current_user.role|replace('_', ' ')|title }}</p>
+  <h1 id="page-title">Welcome, {{ current_user.full_name }}</h1>
+  <p>Search the secure repository and access documents permitted for your account.</p>
+  {% if current_user.role == 'creator_admin' %}<a class="button button-link" href="{{ url_for('documents.upload_page') }}">Upload a document</a><a class="button button-link" href="{{ url_for('documents.my_uploads_page') }}">Manage my uploads</a>{% endif %}
+  <a class="button button-link" href="{{ url_for('documents.list_page') }}">Browse documents</a>
+  <div class="status-note"><span class="status-dot" aria-hidden="true"></span> Protected document access</div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Administration · SEDMS{% endblock %}
+{% block content %}
+<section class="welcome-card admin-welcome" aria-labelledby="page-title">
+  <p class="eyebrow">System Administrator</p>
+  <h1 id="page-title">Administration</h1>
+  <p>Manage SEDMS users, document categories and security audit records.</p>
+  <div class="metric-row"><div class="metric"><strong>{{ user_count }}</strong><span>Accounts</span></div><div class="metric"><strong>{{ active_count }}</strong><span>Active accounts</span></div></div>
+  <nav class="admin-shortcuts" aria-label="Administration sections">
+    <a class="button button-link" href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+    <a class="button button-link" href="{{ url_for('admin.users_page') }}">User Management</a>
+    <a class="button button-link" href="{{ url_for('admin.categories_page') }}">Category Management</a>
+    <a class="button button-link" href="{{ url_for('admin.audit_logs_page') }}">Audit Logs</a>
+  </nav>
+</section>
+{% endblock %}

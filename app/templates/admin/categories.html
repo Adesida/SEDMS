@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Category management · SEDMS{% endblock %}
+{% block content %}
+<section class="wide-card" aria-labelledby="page-title">
+  <p class="eyebrow">System Administrator</p>
+  <div class="section-heading"><div><h1 id="page-title">Category management</h1><p class="form-intro">Manage the document categories used across SEDMS. Categories with documents cannot be removed.</p></div></div>
+  <form id="category-create-form" class="category-create-form">
+    <label for="new-category-name">New category</label>
+    <input id="new-category-name" name="name" maxlength="100" required autocomplete="off">
+    <button class="button" type="submit">Add category</button>
+  </form>
+  <p id="category-feedback" class="admin-feedback" role="status" aria-live="polite"></p>
+  <div id="category-loading" class="loading-state" hidden>Saving category…</div>
+  <div class="table-wrap" role="region" aria-label="Document categories table" tabindex="0"><table><thead><tr><th scope="col">Category name</th><th scope="col">Actions</th></tr></thead>
+    <tbody id="category-list">
+    {% for category in categories %}
+      <tr data-category-id="{{ category.category_id }}">
+        <td><label class="sr-only" for="category-name-{{ category.category_id }}">Category name</label><input id="category-name-{{ category.category_id }}" class="category-name-input" name="name" maxlength="100" value="{{ category.name }}" required></td>
+        <td class="category-actions"><button class="button button-small category-rename" type="button">Save name</button><button class="button button-small button-danger category-delete" type="button">Remove</button></td>
+      </tr>
+    {% else %}<tr class="category-empty"><td colspan="2" class="empty-state">No categories are available.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<script src="{{ url_for('static', filename='js/admin_categories.js') }}" defer></script>
+{% endblock %}

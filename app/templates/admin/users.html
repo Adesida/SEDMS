@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}User management · SEDMS{% endblock %}
+{% block content %}
+<section class="wide-card" aria-labelledby="page-title">
+  <p class="eyebrow">System Administrator</p>
+  <h1 id="page-title">User management</h1>
+  <p class="form-intro">New accounts receive a one-time temporary password and must change it when signing in.</p>
+  {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+  <details class="create-panel" open>
+    <summary>Create an account</summary>
+    <form method="post" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Full name<input name="full_name" maxlength="120" required></label>
+      <label>Email address<input name="email" type="email" maxlength="254" required></label>
+      <label>Role<select name="role" required><option value="standard_user">Standard User</option><option value="creator_admin">Creator-Admin</option><option value="system_admin">System Administrator</option></select></label>
+      <label>Department (optional)<input name="department" maxlength="120"></label>
+      <div class="form-actions"><button class="button" type="submit">Create account</button></div>
+    </form>
+  </details>
+  <h2>Accounts</h2>
+  <div class="table-wrap" role="region" aria-label="User accounts table" tabindex="0"><table><thead><tr><th scope="col">Name and email</th><th scope="col">Role</th><th scope="col">Department</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>
+  {% for user in users %}<tr>
+    <td><strong>{{ user.full_name }}</strong><small>{{ user.email }}</small>{% if user.must_change_password %}<small class="flag">Password change required</small>{% endif %}</td>
+    <td>{{ user.role|replace('_', ' ')|title }}</td><td>{{ user.department or '—' }}</td>
+    <td><span class="state state-{{ user.status }}">{{ user.status|title }}</span></td>
+    <td class="actions-cell">
+      <form method="post" action="{{ url_for('admin.update_user_page', user_id=user.user_id) }}" class="action-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="sr-only" for="role-{{ user.user_id }}">Role for {{ user.full_name }}</label>
+        <select id="role-{{ user.user_id }}" name="role"><option value="standard_user" {% if user.role == 'standard_user' %}selected{% endif %}>Standard User</option><option value="creator_admin" {% if user.role == 'creator_admin' %}selected{% endif %}>Creator-Admin</option><option value="system_admin" {% if user.role == 'system_admin' %}selected{% endif %}>System Administrator</option></select>
+        <label class="sr-only" for="status-{{ user.user_id }}">Status for {{ user.full_name }}</label>
+        <select id="status-{{ user.user_id }}" name="status"><option value="active" {% if user.status == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if user.status == 'inactive' %}selected{% endif %}>Inactive</option></select>
+        <button class="button button-small" type="submit">Save</button>
+      </form>
+      <form method="post" action="{{ url_for('admin.reset_password_page', user_id=user.user_id) }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button button-quiet" type="submit">Reset password</button>
+      </form>
+    </td>
+  </tr>{% else %}<tr><td colspan="5">No accounts found.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

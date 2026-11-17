@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}My Uploads · SEDMS{% endblock %}
+{% block content %}
+<section class="wide-card" aria-labelledby="page-title">
+  <div class="section-heading">
+    <div><p class="eyebrow">Creator-Admin · Owner operations</p><h1 id="page-title">My Uploads</h1></div>
+    <a class="button" href="{{ url_for('documents.upload_page') }}">Upload document</a>
+  </div>
+  <p class="form-intro">Manage only documents uploaded under your account.</p>
+  {% if error %}<p class="search-error" role="alert">{{ error }}</p>{% endif %}
+  {% if total %}<p class="result-count">{{ total }} document{% if total != 1 %}s{% endif %} in your uploads</p>{% endif %}
+  <div class="owner-upload-list">
+    {% for document in documents %}
+    <article class="owner-upload-card">
+      <div class="owner-upload-summary">
+        <div class="document-type type-{{ document.file_type }}">{{ document.file_type|upper }}</div>
+        <div>
+          <h2><a href="{{ url_for('documents.detail_page', document_id=document.document_id) }}">{{ document.title }}</a></h2>
+          <p>By {{ document.author }} · {{ document.category_name }}</p>
+          <small>Uploaded {{ document.uploaded_at }} UTC · {{ document.file_size|filesizeformat }} · {{ document.original_filename }}</small>
+        </div>
+      </div>
+      <div class="owner-actions" aria-label="Actions for {{ document.title }}">
+        <a class="button button-small" href="{{ url_for('documents.detail_page', document_id=document.document_id) }}#edit-metadata">Edit metadata</a>
+        <details class="owner-action-panel">
+          <summary class="button button-small button-quiet">Replace file</summary>
+          <form method="post" enctype="multipart/form-data" action="{{ url_for('documents.replace_page', document_id=document.document_id) }}" class="owner-action-form" data-owner-action>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label for="replacement-{{ document.document_id }}">PDF, DOCX or PPTX (max 7,000,000 bytes)</label>
+            <input id="replacement-{{ document.document_id }}" name="file" type="file" accept=".pdf,.docx,.pptx" required>
+            <button class="button button-small" type="submit">Replace document file</button>
+            <span class="owner-loading" role="status" aria-live="polite" hidden>Validating and replacing…</span>
+          </form>
+        </details>
+        <form method="post" action="{{ url_for('documents.delete_confirmation', document_id=document.document_id) }}" data-owner-action>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="button button-small button-danger" type="submit">Delete</button>
+          <span class="owner-loading" role="status" aria-live="polite" hidden>Opening confirmation…</span>
+        </form>
+      </div>
+    </article>
+    {% else %}
+    <div class="empty-state">
+      {% if error %}Correct the page value to view your uploads.{% else %}You have not uploaded any documents yet. Upload a document to see it here.{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if pages > 1 %}
+  <nav class="pagination" aria-label="My uploads pages">
+    {% if page > 1 %}<a href="{{ url_for('documents.my_uploads_page', page=page-1, per_page=per_page) }}">Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a href="{{ url_for('documents.my_uploads_page', page=page+1, per_page=per_page) }}">Next</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+<script src="{{ url_for('static', filename='js/owner_operations.js') }}" defer></script>
+{% endblock %}

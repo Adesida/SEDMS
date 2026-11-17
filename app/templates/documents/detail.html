@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ document.title }} · SEDMS{% endblock %}
+{% block content %}
+<section class="wide-card" aria-labelledby="page-title">
+  <a class="back-link" href="{{ url_for('documents.list_page', **search_state) }}">← Back to documents</a>
+  <div class="detail-heading"><div><p class="eyebrow">{{ document.category_name }} · {{ document.file_type|upper }}</p><h1 id="page-title">{{ document.title }}</h1><p class="form-intro">By {{ document.author }} · Uploaded by {{ document.owner_name }} · {{ document.uploaded_at }} UTC</p></div>
+    <a class="button" href="{{ url_for('documents.download_page', document_id=document.document_id) }}">Download {{ document.file_type|upper }}</a>
+  </div>
+  {% if document.description %}<section class="metadata-block"><h2>Description</h2><p>{{ document.description }}</p></section>{% endif %}
+  {% if document.keywords %}<p><strong>Keywords:</strong> {{ document.keywords }}</p>{% endif %}
+  <dl class="document-metadata">
+    <div><dt>Author</dt><dd>{{ document.author }}</dd></div>
+    <div><dt>Category</dt><dd>{{ document.category_name }}</dd></div>
+    <div><dt>Uploaded</dt><dd>{{ document.uploaded_at }} UTC</dd></div>
+    <div><dt>Original filename</dt><dd>{{ document.original_filename }}</dd></div>
+    <div><dt>File size</dt><dd>{{ document.file_size|filesizeformat }}</dd></div>
+    <div><dt>File type</dt><dd>{{ document.file_type|upper }}</dd></div>
+  </dl>
+  {% if document.file_type in ['docx', 'pptx'] %}<p class="download-note">Preview is available for PDF files only. Download this {{ document.file_type|upper }} document to open it in a compatible application.</p>{% endif %}
+  {% if document.file_type == 'pdf' %}<section class="preview-section"><h2>PDF preview</h2><iframe class="pdf-preview" title="PDF preview: {{ document.title }}" src="{{ url_for('documents.preview_page', document_id=document.document_id) }}"></iframe></section>{% endif %}
+  {% if is_owner %}
+  <details class="management-panel" id="edit-metadata"><summary>Edit document metadata</summary>
+    <form method="post" action="{{ url_for('documents.edit_page', document_id=document.document_id) }}" class="form-grid">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Title<input name="title" maxlength="200" value="{{ document.title }}" required></label>
+      <label>Author<input name="author" maxlength="160" value="{{ document.author }}" required></label>
+      <label>Category<select name="category_id" required>{% for category in categories %}<option value="{{ category.category_id }}" {% if category.category_id == document.category_id %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></label>
+      <label>Keywords<input name="keywords" maxlength="1000" value="{{ document.keywords or '' }}"></label>
+      <label class="full-width">Description<textarea name="description" rows="4" maxlength="5000">{{ document.description or '' }}</textarea></label>
+      <div class="form-actions"><button class="button" type="submit">Save metadata</button></div>
+    </form>
+  </details>
+  <details class="management-panel"><summary>Replace document file</summary>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('documents.replace_page', document_id=document.document_id) }}" class="stack-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="replacement-file">New PDF, DOCX or PPTX file (maximum 7,000,000 bytes)</label><input id="replacement-file" name="file" type="file" accept=".pdf,.docx,.pptx" required>
+      <button class="button" type="submit">Replace file</button>
+    </form>
+  </details>
+  <details class="management-panel delete-panel"><summary>Delete document</summary><p>This permanently removes the document record and its private file.</p>
+    <form method="post" action="{{ url_for('documents.delete_confirmation', document_id=document.document_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-danger" type="submit">Continue to delete confirmation</button></form>
+  </details>
+  {% endif %}
+</section>
+{% if is_owner %}<script src="{{ url_for('static', filename='js/owner_operations.js') }}" defer></script>{% endif %}
+{% endblock %}

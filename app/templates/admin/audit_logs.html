@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Audit logs · SEDMS{% endblock %}
+{% block content %}
+<section class="wide-card" aria-labelledby="page-title">
+  <p class="eyebrow">System Administrator · Read-only</p>
+  <h1 id="page-title">Audit logs</h1>
+  <p class="form-intro">Security and administrative activity. Records are append-only and retained indefinitely.</p>
+  {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="get" action="{{ url_for('admin.audit_logs_page') }}" class="audit-filter-form">
+    <label>Event type<select name="action"><option value="">All events</option>{% for item in actions %}<option value="{{ item }}" {% if filters.action == item %}selected{% endif %}>{{ item|replace('_', ' ')|title }}</option>{% endfor %}</select></label>
+    <label>Status<select name="status"><option value="">All statuses</option>{% for item in ['SUCCESS', 'FAILED', 'BLOCKED'] %}<option value="{{ item }}" {% if filters.status == item %}selected{% endif %}>{{ item|title }}</option>{% endfor %}</select></label>
+    <label>User or actor<input name="user" value="{{ filters.user }}" maxlength="160" autocomplete="off"></label>
+    <label>From date<input type="date" name="date_from" value="{{ filters.date_from }}"></label>
+    <label>To date<input type="date" name="date_to" value="{{ filters.date_to }}"></label>
+    <button class="button" type="submit">Filter logs</button>
+    <a class="text-link audit-clear" href="{{ url_for('admin.audit_logs_page') }}">Clear filters</a>
+  </form>
+  <p class="result-count">{{ total }} matching event{% if total != 1 %}s{% endif %}</p>
+  <div class="table-wrap" role="region" aria-label="Audit log results" tabindex="0"><table class="audit-table"><thead><tr><th scope="col">Timestamp (UTC)</th><th scope="col">Actor</th><th scope="col">Event</th><th scope="col">Status</th><th scope="col">Target</th><th scope="col">IP address</th></tr></thead>
+    <tbody>{% for event in events %}<tr>
+      <td>{{ event.occurred_at }}</td>
+      <td>{{ event.actor_name }}{% if event.actor_email %}<small>{{ event.actor_email }}</small>{% endif %}</td>
+      <td><details><summary>{{ event.action|replace('_', ' ')|title }}</summary><small>Event ID: {{ event.log_id }} · Stored action: {{ event.action }}</small></details></td>
+      <td><span class="state {% if event.status != 'SUCCESS' %}state-inactive{% endif %}">{{ event.status|title }}</span></td>
+      <td>{{ event.target or '—' }}</td><td>{{ event.ip_address or '—' }}</td>
+    </tr>{% else %}<tr><td colspan="6" class="empty-state">No audit events match these filters.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <nav class="pagination" aria-label="Audit log pages">
+    {% if page > 1 %}<a href="{{ url_for('admin.audit_logs_page', page=page-1, page_size=page_size, action=filters.action, status=filters.status, user=filters.user, date_from=filters.date_from, date_to=filters.date_to) }}">Previous</a>{% endif %}
+    <span>Page {{ page }} of {{ pages }}</span>
+    {% if page < pages %}<a href="{{ url_for('admin.audit_logs_page', page=page+1, page_size=page_size, action=filters.action, status=filters.status, user=filters.user, date_from=filters.date_from, date_to=filters.date_to) }}">Next</a>{% endif %}
+  </nav>
+</section>
+{% endblock %}

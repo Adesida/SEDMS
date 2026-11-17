@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Confirm deletion · SEDMS{% endblock %}
+{% block content %}
+<section class="message-card" aria-labelledby="page-title">
+  <p class="eyebrow">Permanent action</p><h1 id="page-title">Delete this document?</h1>
+  <p><strong>{{ document.title }}</strong> and its private stored file will be deleted. This action cannot be undone.</p>
+  <form method="post" action="{{ url_for('documents.delete_page', document_id=document.document_id) }}" class="confirm-actions" data-owner-action>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="button button-danger" type="submit">Delete document</button>
+    <span class="owner-loading" role="status" aria-live="polite" hidden>Deleting document…</span>
+    <a class="button button-quiet button-link" href="{{ url_for('documents.detail_page', document_id=document.document_id) }}">Cancel</a>
+  </form>
+</section>
+<script src="{{ url_for('static', filename='js/owner_operations.js') }}" defer></script>
+{% endblock %}
