@@ -162,6 +162,39 @@ waitress-serve --listen=127.0.0.1:8080 --call app:create_app
 
 For a persistent service, provision the secret in the service manager or secret store; do not rely on a temporary PowerShell session. Configure the proxy to overwrite/sanitize forwarding headers, set `SEDMS_TRUSTED_PROXIES` to only its actual source IP/CIDR, and do not use `--debug`. Restrict the database, private uploads, backups, and service environment ACLs to authorized operators. Do not expose SQLite or uploaded files through a static alias. A public deployment was not performed or penetration-tested.
 
+### Render Free demonstration deployment
+
+Render Free has an ephemeral filesystem and no persistent disk. SQLite and uploaded files stored by this service can be lost on a restart, redeploy, or idle spin-down. Use this setup only for a temporary demonstration with replaceable data. Render Free also does not provide a service Shell, so initialize and bootstrap through the startup entrypoint below; do not put an interactive `create-admin` prompt in the Render start command.
+
+In Render, create a **Free Web Service**. Set:
+
+| Setting | Value |
+| --- | --- |
+| Build Command | `pip install -r requirements-prod.txt` |
+| Start Command | `python render_start.py` |
+
+Set these environment variables in the Render dashboard:
+
+| Variable | Value |
+| --- | --- |
+| `SEDMS_ENV` | `production` |
+| `SECRET_KEY` | A unique `secrets.token_urlsafe(48)` value stored as a Render secret. Never commit or print it. |
+| `SEDMS_INSTANCE_PATH` | `/tmp/sedms` |
+| `SEDMS_DATABASE` | `/tmp/sedms/sedms.sqlite3` |
+| `SEDMS_UPLOAD_FOLDER` | `/tmp/sedms/uploads` |
+| `SESSION_COOKIE_SECURE` | `true` |
+| `SEDMS_BOOTSTRAP_ADMIN_NAME` | Initial administrator's name, set as a protected environment value. |
+| `SEDMS_BOOTSTRAP_ADMIN_EMAIL` | Initial administrator's email. |
+| `SEDMS_BOOTSTRAP_ADMIN_PASSWORD` | A unique temporary password of 10–128 characters, set as a protected environment value. |
+| `PORT` | Do not set manually; Render provides it and `render_start.py` reads it. |
+| `SEDMS_TRUSTED_PROXIES` | Leave unset unless the exact trusted proxy source IP/CIDR is known. Never use a catch-all network. |
+
+`render_start.py` binds Waitress to `0.0.0.0` and the Render-provided port. It defaults SQLite and uploads to `/tmp/sedms`, outside Flask's public static directory. On startup, it runs database initialization and category seeding only when the configured SQLite file is absent. If a file exists but is corrupt or has an incomplete schema, startup fails closed rather than replacing it. A missing database produces an explicit startup log message because it can indicate that Render's ephemeral data was lost.
+
+The first administrator is provisioned non-interactively only when the database contains no System Administrator. Provisioning uses the existing atomic initial-admin creation path, creates the account with `must_change_password` enabled, and does not print the name, email, or password. The bootstrap values are removed from the running process environment after the check. Existing databases with an administrator cannot use those values to create a second administrator. The guard is stored in the SQLite database: after a complete ephemeral filesystem loss, the next empty database is a fresh demo instance and can be bootstrapped again if the Render environment values remain configured. Remove them from the Render service settings when no longer needed; if a later data loss occurs after removal, deliberately add new bootstrap values to restore access.
+
+**Data and backup limits:** Render Free services can spin down after 15 minutes without inbound traffic, and Render documents that files written to the service filesystem are lost on spin-down, restart, or redeploy. This project has no remote full-database-and-uploads export endpoint, and Render Free does not provide Shell access for copying those files. Therefore there is no reliable complete backup procedure for live Render Free data. Keep original demonstration documents and any reproducible metadata locally, and do not enter records that must be preserved. The Windows backup procedure below applies to a machine where the SQLite file and uploads directory are directly accessible; it is not a Render Free backup method.
+
 ### Manual backup and restore (PowerShell)
 
 **The SQLite database and private uploads must be backed up as one coordinated recovery point.** A database row references a private stored file, so copying either side while uploads, replacements, or deletions are occurring can produce a mismatched backup. Do not back up the database and uploads independently while document operations are active.

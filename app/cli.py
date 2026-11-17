@@ -1,5 +1,6 @@
 """Operational setup commands. No default administrator credentials exist."""
 
+import os
 import re
 import sqlite3
 
@@ -9,8 +10,14 @@ from werkzeug.security import generate_password_hash
 
 from .db import get_db, initialize_database, seed_categories
 from .repositories.audit import add_audit_event
+from .services.auth_service import validate_password
 
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+BOOTSTRAP_ADMIN_ENV = (
+    "SEDMS_BOOTSTRAP_ADMIN_NAME",
+    "SEDMS_BOOTSTRAP_ADMIN_EMAIL",
+    "SEDMS_BOOTSTRAP_ADMIN_PASSWORD",
+)
 
 
 def create_initial_admin(connection, full_name: str, email: str, password: str) -> None:
@@ -48,6 +55,41 @@ def create_initial_admin(connection, full_name: str, email: str, password: str) 
     except Exception:
         connection.rollback()
         raise
+
+
+def provision_initial_admin_from_environment(connection, environ=None) -> bool:
+    """Provision one first admin from secrets without ever echoing credentials.
+
+    The database's System Administrator record is the one-use guard. If one
+    already exists, these values are ignored and removed from this process.
+    """
+    values = os.environ if environ is None else environ
+    try:
+        existing = connection.execute(
+            "SELECT 1 FROM users WHERE role = 'system_admin' LIMIT 1"
+        ).fetchone()
+        if existing:
+            return False
+
+        full_name = (values.get(BOOTSTRAP_ADMIN_ENV[0]) or "").strip()
+        email = (values.get(BOOTSTRAP_ADMIN_ENV[1]) or "").strip()
+        password = values.get(BOOTSTRAP_ADMIN_ENV[2]) or ""
+        if not full_name or not EMAIL_PATTERN.fullmatch(email):
+            raise click.ClickException(
+                "Initial administrator provisioning requires a name and valid email in the Render bootstrap settings."
+            )
+        password_error = validate_password(password)
+        if password_error:
+            raise click.ClickException(
+                "The Render bootstrap administrator password does not meet the password length requirements."
+            )
+
+        create_initial_admin(connection, full_name, email, password)
+        return True
+    finally:
+        # Keep bootstrap secrets out of the long-running Waitress process.
+        for key in BOOTSTRAP_ADMIN_ENV:
+            values.pop(key, None)
 
 
 def register_commands(app) -> None:
