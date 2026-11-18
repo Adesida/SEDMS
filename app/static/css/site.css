@@ -77,6 +77,13 @@ p { margin-top: .65rem; }
 .stack-form label, .form-grid label, .search-form label, .category-create-form label, .audit-filter-form label { color: var(--navy-deep); font-size: .88rem; font-weight: 700; }
 .stack-form input, .form-grid input, .form-grid select, .action-form select, .search-form input, .search-form select, textarea, .category-create-form input, .category-name-input, .audit-filter-form input, .audit-filter-form select, .owner-action-form input { width: 100%; min-height: 44px; padding: .62rem .75rem; border: 1px solid #aebfb6; border-radius: 7px; background: #fff; color: var(--ink); }
 .stack-form input:focus, .form-grid input:focus, .form-grid select:focus, .search-form input:focus, .search-form select:focus, textarea:focus { border-color: var(--green); outline: 3px solid rgb(40 107 69 / 15%); }
+.password-field { position: relative; display: block; width: 100%; }
+.stack-form .password-field-input { padding-right: 3.2rem; }
+.password-toggle { position: absolute; top: 50%; right: .35rem; display: inline-grid; width: 38px; height: 38px; margin: 0; transform: translateY(-50%); place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--navy); cursor: pointer; }
+.password-toggle:hover { background: var(--green-soft); color: var(--green-hover); }
+.password-toggle:focus-visible { outline: 3px solid #83b995; outline-offset: 1px; }
+.password-toggle svg { display: block; }
+.password-toggle svg[hidden] { display: none; }
 .stack-form button { margin-top: .55rem; }
 textarea { min-height: 110px; resize: vertical; }
 input[type="file"] { padding: .45rem; }
